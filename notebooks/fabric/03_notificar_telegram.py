@@ -86,15 +86,17 @@ print(f"Total notifications sent successfully: {total_enviadas}")
  
 # CELL 6 — manual resend: set RESEND_CARIMBO to the exact Carimbo_Original, run this cell
 # alone, then re-run Cell 5. Leave empty ("") during normal runs.
-RESEND_CARIMBO = ""  # e.g. "2026-09-08 10:15:32"
- 
+RESEND_CARIMBO = ""  # e.g. "2026-09-08 10:15:32, 2026-09-08 10:20:00"
+
 if RESEND_CARIMBO:
-    conn = get_warehouse_connection()
-    carimbo_esc = RESEND_CARIMBO.replace("'", "''")
-    for tabela in TABELAS:
-        conn.query(
-            f"UPDATE {tabela['nome']} SET Notificado_Telegram = 0 "
-            f"WHERE Carimbo_Original = '{carimbo_esc}'"
-        )
-    print(f"Marked for resend: {RESEND_CARIMBO}. Run Cell 5 again to resend it.")
+    carimbos = [c.strip() for c in RESEND_CARIMBO.split(",") if c.strip()]
+    if carimbos:
+        conn = get_warehouse_connection()
+        in_clause = ", ".join(f"'{c.replace("'", "''")}'" for c in carimbos)
+        for tabela in TABELAS:
+            conn.query(
+                f"UPDATE {tabela['nome']} SET Notificado_Telegram = 0 "
+                f"WHERE Carimbo_Original IN ({in_clause})"
+            )
+        print(f"Marked for resend: {RESEND_CARIMBO}. Run Cell 5 again to resend it.")
  
